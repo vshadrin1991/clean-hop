@@ -12,7 +12,7 @@ A URL hash freezes a scene for the screenshot harness:
 starts the game on a seeded Math.random, lands on the first three
 islands, forces clean = cleanShown = <clean>, then stops time and marks
 <body data-ready="1">."""
-import base64, json, os, pathlib, sys, tempfile
+import base64, json, os, pathlib, shutil, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAME = ROOT / 'clean-hop-v10'
@@ -382,27 +382,52 @@ window.requestAnimationFrame = function (f) {
   return setTimeout(function () { f(performance.now()); }, 16);
 };
 })();'''
-src = (GAME / 'index.html').read_text(encoding='utf-8')
-i = src.rindex('\n})();')
-src = src[:i + 1] + HOOK + src[i + 6:]
-src = src.replace("navigator.serviceWorker.register('sw.js')", 'Promise.reject()')
+html = (GAME / 'index.html').read_text(encoding='utf-8')
+swreg = (GAME / 'src' / 'sw-register.js').read_text(encoding='utf-8')
+swreg = swreg.replace("navigator.serviceWorker.register('sw.js')", 'Promise.reject()')
+
+# Split-file layout: plain ordered scripts share the global scope, so the
+# HOOK (minus its old IIFE-closing tail) is appended to the boot file.
+hook = HOOK[:HOOK.rindex('\n})();')]
+
 # Headless Chrome starves real file:// image loads under --virtual-time-budget
 # (the clock races past the 46 pending fetches and aborts them at expiry).
 # Inline the SVGs as data: URIs instead - decoding is an ordinary task, so the
 # sprite cache fills deterministically inside the budget. --no-inline keeps
 # the real files so scenarios see exactly what a double-click player sees.
+sprites = {}
 if not NO_INLINE:
-    sprites = {}
     for f in sorted((GAME / 'assets/sprites').glob('*.svg')):
         sprites[f.stem] = ('data:image/svg+xml;base64,'
                            + base64.b64encode(f.read_bytes()).decode())
-    src = src.replace(
-        "loadSprites(function () { paintPortraits(); });",
-        'var DATA_SPRITES = ' + json.dumps(sprites) + ';\n'
-        "loadSprites(function () { paintPortraits(); });")
-    src = src.replace(
-        "img.src = SPR_DIR + name + '.svg';",
-        "img.src = (typeof DATA_SPRITES !== 'undefined' && DATA_SPRITES[name]) "
-        "|| (SPR_DIR + name + '.svg');")
-(OUT / 'index.html').write_text(src, encoding='utf-8')
+
+(OUT / 'index.html').write_text(html, encoding='utf-8')
+(OUT / 'src').mkdir(exist_ok=True)
+for f in sorted((GAME / 'src').glob('*.js')):
+    if f.name in ('sw.js', 'sw-register.js'):
+        continue
+    src = f.read_text(encoding='utf-8')
+    if sprites and f.name == 'sprites.js':
+        src = src.replace(
+            "img.src = SPR_DIR + name + '.svg';",
+            "img.src = (typeof DATA_SPRITES !== 'undefined' && DATA_SPRITES[name]) "
+            "|| (SPR_DIR + name + '.svg');")
+    if f.name == 'main.js':
+        if sprites:
+            src = src.replace(
+                "loadSprites(function () { paintPortraits(); });",
+                'var DATA_SPRITES = ' + json.dumps(sprites) + ';\n'
+                "loadSprites(function () { paintPortraits(); });")
+        src += hook
+    (OUT / 'src' / f.name).write_text(src, encoding='utf-8')
+(OUT / 'src' / 'sw-register.js').write_text(swreg, encoding='utf-8')
+shutil.copy2(GAME / 'src' / 'sw.js', OUT / 'src' / 'sw.js')
+(OUT / 'logo').mkdir(exist_ok=True)
+(OUT / 'css').mkdir(exist_ok=True)
+shutil.copy2(GAME / 'css' / 'style.css', OUT / 'css' / 'style.css')
+for extra in ('manifest.webmanifest', 'sw.js',
+              'logo/icon-180.png', 'logo/icon-192.png', 'logo/icon-512.png'):
+    f = GAME / extra
+    if f.exists():
+        (OUT / extra).write_bytes(f.read_bytes())
 print(OUT)
