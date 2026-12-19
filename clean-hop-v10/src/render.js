@@ -872,8 +872,9 @@ function drawMeadow(s, px, top, w, h) {
     ctx.restore();
   }
 
-  /* the school stands behind the meadow, part of the finish */
-  sprB('school', px + w * 0.02, top + h * 0.10, w * 0.8);
+  /* the school stands behind the meadow, part of the finish;
+     its rooftop signboard is translated - school-be.svg says «Гімназія» */
+  sprB(i18n.lang === 'be' ? 'school-be' : 'school', px + w * 0.02, top + h * 0.10, w * 0.8);
 
   /* solar panels on the gym roof, glinting once the sun wins */
   var sw8 = w * 0.8, sh8 = sw8 / 2;                   // school sprite is 480x240

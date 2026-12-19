@@ -1,7 +1,7 @@
 /* Энергопрыжок - offline copy of the game.
    Every file is served from the device first. When any file changes, bump
    VERSION so installed copies pick up the update on their next online visit. */
-var VERSION = 'clean-hop-v10-15';
+var VERSION = 'clean-hop-v10-16';
 var FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/style.css', 'dic/rus.json', 'dic/bel.json', 'src/sw-register.js',
@@ -50,7 +50,8 @@ var FILES = [
   'assets/sprites/meadow-log.svg', 'assets/sprites/meadow-tree.svg',
   'assets/sprites/power-strip.svg',
   'assets/sprites/pylon.svg',
-  'assets/sprites/school.svg', 'assets/sprites/shore-bench.svg',
+  'assets/sprites/school.svg', 'assets/sprites/school-be.svg',
+  'assets/sprites/shore-bench.svg',
   'assets/sprites/shore-bush.svg',
   'assets/sprites/shore-lamp.svg', 'assets/sprites/shore-lamp-lit.svg',
   'assets/sprites/shore-pine.svg',

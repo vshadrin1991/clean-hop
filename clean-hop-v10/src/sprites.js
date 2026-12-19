@@ -33,7 +33,7 @@ var SPRITES = {
   'factory-chimney': { grime: 1 },
   'farwork-1': { grime: 1 }, 'farwork-2': { grime: 1 },
   'turbine-tower': {}, 'turbine-blades': {},
-  'school': { rim: 1 },
+  'school': { rim: 1 }, 'school-be': { rim: 1 },
   'shore-lamp': { grime: 1, lit: 1 }, 'shore-tree': { grime: 1 },
   'shore-pine': { grime: 1 }, 'shore-bush': { grime: 1 },
   'shore-bench': { grime: 1 }, 'shore-poles': { grime: 1 },
