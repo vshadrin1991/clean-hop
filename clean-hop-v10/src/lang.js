@@ -1,5 +1,11 @@
 'use strict';
 
+/* A touch screen has no space bar and no Esc: same controls, other words.
+   Read at every translation pass, so tests can flip it and re-apply. */
+var COARSE = (typeof matchMedia === 'function' &&
+              matchMedia('(pointer: coarse)').matches) ||
+             (navigator.maxTouchPoints || 0) > 0;
+
 /* ==========================================================================
    Language service. All user-facing strings live in dic/*.json; both
    dictionaries are embedded here so the game translates even when opened as
@@ -91,7 +97,9 @@ class I18n {
   applyDom() {
     var els = document.querySelectorAll('[data-l]');
     for (var i = 0; i < els.length; i++) {
-      var el = els[i], key = el.getAttribute('data-l'), v = this.t(key);
+      var el = els[i], key = el.getAttribute('data-l');
+      if (COARSE && (key === 'ui.keysMenu' || key === 'ui.keysPause')) key += 'Touch';
+      var v = this.t(key);
       if (typeof v === 'string') {
         if (v.indexOf('<') >= 0) el.innerHTML = v; else el.textContent = v;
       }

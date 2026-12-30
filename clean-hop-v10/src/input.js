@@ -67,17 +67,6 @@ window.addEventListener('keyup', function (e) {
   if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') release();
 });
 
-/* A touch screen has no space bar and no Esc: same controls, other words. */
-var COARSE = (typeof matchMedia === 'function' &&
-              matchMedia('(pointer: coarse)').matches) ||
-             (navigator.maxTouchPoints || 0) > 0;
-if (COARSE) {
-  var elKeysMenu = document.getElementById('keysMenu');
-  var elKeysPause = document.getElementById('keysPause');
-  if (elKeysMenu) elKeysMenu.textContent = i18n.t('ui.keysMenuTouch');
-  if (elKeysPause) elKeysPause.textContent = i18n.t('ui.keysPauseTouch');
-}
-
 elMute.addEventListener('click', function () { audio.init(); audio.setMuted(!audio.muted); });
 elPauseBtn.addEventListener('click', function () { if (mode === 'play') setPaused(!paused); });
 document.getElementById('resumeBtn').addEventListener('click', function () { setPaused(false); });
