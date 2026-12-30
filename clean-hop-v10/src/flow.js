@@ -86,7 +86,7 @@ function paintFace(c) {
 }
 function showAdvice(face, who, text, tip) {
   var an = ANIMALS[chosen], vo = VOICES[chosen];
-  who.textContent = (vo ? vo.say + ' ' : '') + an.name + ' советует:';
+  who.textContent = i18n.t('ui.advises', { voice: vo ? vo.say + ' ' : '', name: an.name });
   setTipText(text, tip);
   paintFace(face);
   faceTaps = 0;                                  // 8b: taps count per card

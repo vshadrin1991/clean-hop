@@ -6,35 +6,35 @@
        localStorage the first time it is found and plays again every time.
    ========================================================================== */
 var LS_EGGS = 'cleanHop.eggs.v1';
-/* Every egg, in the order the face-tap hints walk through them. A hint
-   marks the thing to try as *...*, like the tips do; an egg whose hint is
-   null is never suggested. */
+/* Every egg, in the order the face-tap hints walk through them. A truthy
+   hint means the egg can be suggested: its text is eggs.hints.<id>, read at
+   use time so it follows the language. A hint is null when never suggested. */
 var EGGS = [
-  { id: 'secret-jump', hint: i18n.t('eggs.hints.secret-jump') },
+  { id: 'secret-jump', hint: true },
   { id: 'chatter', hint: null },
-  { id: 'tickle', hint: i18n.t('eggs.hints.tickle') },
-  { id: 'title', hint: i18n.t('eggs.hints.title') },
-  { id: 'sleep', hint: i18n.t('eggs.hints.sleep') },
-  { id: 'master', hint: i18n.t('eggs.hints.master') },
-  { id: 'diver', hint: i18n.t('eggs.hints.diver') },
+  { id: 'tickle', hint: true },
+  { id: 'title', hint: true },
+  { id: 'sleep', hint: true },
+  { id: 'master', hint: true },
+  { id: 'diver', hint: true },
   { id: 'bedtime', hint: null },
-  { id: 'earth-hour', hint: i18n.t('eggs.hints.earth-hour') },
-  { id: 'choir', hint: i18n.t('eggs.hints.choir') },
-  { id: 'shades', hint: i18n.t('eggs.hints.shades') },
-  { id: 'firefly', hint: i18n.t('eggs.hints.firefly') },
-  { id: 'cape', hint: i18n.t('eggs.hints.cape') },
-  { id: 'iron', hint: i18n.t('eggs.hints.iron') },
-  { id: 'earth-hour-real', hint: i18n.t('eggs.hints.earth-hour-real') },
+  { id: 'earth-hour', hint: true },
+  { id: 'choir', hint: true },
+  { id: 'shades', hint: true },
+  { id: 'firefly', hint: true },
+  { id: 'cape', hint: true },
+  { id: 'iron', hint: true },
+  { id: 'earth-hour-real', hint: true },
   { id: 'energy-day', hint: null },
   { id: 'new-year', hint: null },
-  { id: 'owlet', hint: i18n.t('eggs.hints.owlet') },
+  { id: 'owlet', hint: true },
   /* v10 */
-  { id: 'unicorn', hint: i18n.t('eggs.hints.unicorn') },
-  { id: 'dizzy', hint: i18n.t('eggs.hints.dizzy') },
-  { id: 'swim', hint: i18n.t('eggs.hints.swim') },
-  { id: 'fireworks', hint: i18n.t('eggs.hints.fireworks') },
-  { id: 'jubilee', hint: i18n.t('eggs.hints.jubilee') },
-  { id: 'penguin', hint: i18n.t('eggs.hints.penguin') }
+  { id: 'unicorn', hint: true },
+  { id: 'dizzy', hint: true },
+  { id: 'swim', hint: true },
+  { id: 'fireworks', hint: true },
+  { id: 'jubilee', hint: true },
+  { id: 'penguin', hint: true }
 ];
 var eggsFound = {};
 function loadEggs() {
@@ -70,10 +70,6 @@ function eggFound(id) {
 /* A5 «Болтушка»: tap the hero's face on the pause or game-over card and
    it speaks again, with a hint for an egg not found yet. The third tap on
    one card is an egg of its own. */
-var FUN_LINES = [
-  'Все секреты найдены! Теперь ты — *мастер энергосбережения*.',
-  'Секретов больше нет… Главный секрет простой: *выключай свет, когда уходишь*!'
-];
 var hintAt = 0, faceTaps = 0;
 /** The next hint, walking round the eggs not found yet; a fun line once
     every hinted egg is found. */
@@ -82,10 +78,10 @@ function nextHint() {
     var e = EGGS[(hintAt + i) % EGGS.length];
     if (e.hint && !eggsFound[e.id]) {
       hintAt = (hintAt + i + 1) % EGGS.length;
-      return e.hint;
+      return i18n.t('eggs.hints.' + e.id);
     }
   }
-  return pick(FUN_LINES);
+  return pick(i18n.t('eggs.funLines'));
 }
 function faceTap(face, text) {
   audio.init();
@@ -139,7 +135,7 @@ function tickle(kind, btn) {
 var elTitle = document.getElementById('title');
 var elTitleLamp = document.getElementById('titleLamp');
 var elHowto = document.getElementById('howto');
-var HOWTO = elHowto.textContent, howtoT = 0, titleFlips = 0;
+var howtoT = 0, titleFlips = 0;
 elTitle.addEventListener('click', function () {
   audio.init();
   elTitleLamp.classList.toggle('off');
@@ -147,7 +143,7 @@ elTitle.addEventListener('click', function () {
   if (++titleFlips % 3) return;
   elHowto.textContent = i18n.t('ui.howtoCorrected');
   clearTimeout(howtoT);
-  howtoT = setTimeout(function () { elHowto.textContent = HOWTO; }, 2500);
+  howtoT = setTimeout(function () { elHowto.textContent = i18n.t('ui.howto'); }, 2500);
   eggFound('title');
 });
 

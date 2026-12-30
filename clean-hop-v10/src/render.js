@@ -498,9 +498,9 @@ function drawGodRays() {
 function drawMotes() {
   var span = VW * 2;
   /* the same pool reads as falling grey ash while dirty, rising warm
-     pollen once clean - or, in the New Year week (8b/C3), lazy snow */
+     pollen once clean - or, all through the New Year week (8b/C3), snow */
   var up = cleanShown > 0.5;
-  var snow = up && isNewYear();
+  var snow = isNewYear();
   ctx.fillStyle = snow ? '#ffffff' : mix('#9a9aa2', '#ffe9a3', cleanShown);
   for (var i = 0; i < motes.length; i++) {
     if (QUALITY < 2 && (i & 1)) continue;          // lean tiers run half the motes
@@ -509,10 +509,15 @@ function drawMotes() {
     x = ((x + 100) % span + span) % span - 100;
     if (x < -20 || x > VW + 20) continue;
     if (snow) {
-      var fy = ((m.y + T * m.rise * 26) % (groundY + 30)) - 10;
-      x += Math.sin(T * m.sp + m.ph * TAU) * 14;      // a lazy sideways sway
-      ctx.globalAlpha = clamp(1 - fy / (groundY + 30), 0.15, 1) * 0.8;
-      ellF(ctx, x, fy, m.s * 1.35, m.s * 1.35);
+      /* a lazy snowfall: big flakes sink faster and read closer, small ones
+         hang back; each fades in under the sky's edge and melts away just
+         above the water, and reduced motion drops the sideways sway */
+      var track = groundY + 28;                          // fall line, top to water
+      var fy = (m.ph * track + T * (26 + m.s * 20)) % track - 16;
+      var sx = x + (REDUCED ? 0 : Math.sin(T * m.sp + m.ph * TAU) * (5 + m.s * 5));
+      ctx.globalAlpha = (0.45 + m.s * 0.17) *
+        clamp((fy + 4) / 26, 0, 1) * clamp((groundY - fy) / 34, 0, 1);
+      ellF(ctx, sx, fy, m.s * 1.35, m.s * 1.35);
       continue;
     }
     var cyc = ((T * m.rise / (VH * 0.6)) + m.ph) % 1;

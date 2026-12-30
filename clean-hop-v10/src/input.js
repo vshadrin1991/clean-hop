@@ -105,7 +105,7 @@ function buildPicker() {
     b.className = winsSet[kind] ? 'pick won' : 'pick';   // D1: finished once
     b.type = 'button';
     if (winsSet[kind]) {                         // the ring, said out loud too
-      b.setAttribute('aria-label', ANIMALS[kind].name + ' — финиш пройден');
+      b.setAttribute('aria-label', i18n.t('ui.finishWonAria', { name: ANIMALS[kind].name }));
       b.title = i18n.t('ui.finishWon');
     }
     b.setAttribute('role', 'radio');
@@ -132,9 +132,9 @@ function buildPicker() {
   if (!penguinIn() && finishes >= PENGUIN_HINT_AT) {
     var left = PENGUIN_RUNS - finishes;
     lockedCard('penguin', finishes + '/' + PENGUIN_RUNS,
-               'Секретный герой — финишей ' + finishes + ' из ' + PENGUIN_RUNS,
-               'Осталось ' + left + '!',
-               'Доходи до финиша: осталось ' + left + ' — и приплывёт новый друг!');
+               i18n.t('picker.penguinAria', { f: finishes, n: PENGUIN_RUNS }),
+               i18n.t('picker.penguinBubble', { left: left }),
+               i18n.t('picker.penguinTip', { left: left }));
   }
   paintPortraits();
   pickerBuilt = true;                            // v10: later penguins have just arrived
@@ -156,7 +156,7 @@ function lockedCard(kind, caption, aria, bubble, tip) {
     pickSay(lb, bubble);
     elHowto.textContent = tip;
     clearTimeout(howtoT);
-    howtoT = setTimeout(function () { elHowto.textContent = HOWTO; }, 2600);
+    howtoT = setTimeout(function () { elHowto.textContent = i18n.t('ui.howto'); }, 2600);
   });
   var lc = document.createElement('canvas');
   var ln = document.createElement('span');
