@@ -501,9 +501,14 @@ function drawMotes() {
      pollen once clean - or, all through the New Year week (8b/C3), snow */
   var up = cleanShown > 0.5;
   var snow = isNewYear();
+  /* the snowfall rides on the cleanup: a blizzard over the filthy world that
+     thins as the air clears, and is fully over once the sun is out again */
+  var snowI = snow ? clamp(1 - cleanShown, 0, 1) : 0;
+  var snowN = Math.ceil(motes.length * snowI);
   ctx.fillStyle = snow ? '#ffffff' : mix('#9a9aa2', '#ffe9a3', cleanShown);
   for (var i = 0; i < motes.length; i++) {
     if (QUALITY < 2 && (i & 1)) continue;          // lean tiers run half the motes
+    if (snow && i >= snowN) continue;              // the shower thins out
     var m = motes[i];
     var x = m.x - camX * 0.5;
     x = ((x + 100) % span + span) % span - 100;
@@ -515,9 +520,9 @@ function drawMotes() {
       var track = groundY + 28;                          // fall line, top to water
       var fy = (m.ph * track + T * (26 + m.s * 20)) % track - 16;
       var sx = x + (REDUCED ? 0 : Math.sin(T * m.sp + m.ph * TAU) * (5 + m.s * 5));
-      ctx.globalAlpha = (0.45 + m.s * 0.17) *
+      ctx.globalAlpha = (0.55 + m.s * 0.15) * (0.3 + 0.7 * snowI) *
         clamp((fy + 4) / 26, 0, 1) * clamp((groundY - fy) / 34, 0, 1);
-      ellF(ctx, sx, fy, m.s * 1.35, m.s * 1.35);
+      ellF(ctx, sx, fy, m.s * 1.9, m.s * 1.9);
       continue;
     }
     var cyc = ((T * m.rise / (VH * 0.6)) + m.ph) % 1;

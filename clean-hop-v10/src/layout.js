@@ -257,7 +257,7 @@ function buildForeground() {
     In the New Year week they are snow instead, and a snowfall needs more. */
 function buildMotes() {
   motes.length = 0;
-  var n = isNewYear() ? 46 : 18;
+  var n = isNewYear() ? 80 : 18;
   for (var i = 0; i < n; i++) {
     motes.push({ x: rand(0, VW * 2), y: rand(VH * 0.25, groundY),
                  s: rand(0.9, 2.3), ph: rand(0, 1), sp: rand(0.4, 1.1),
